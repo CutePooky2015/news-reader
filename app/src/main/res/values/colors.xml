@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#F85959</color>
+    <color name="primary_dark">#D94444</color>
+    <color name="bg_page">#F4F4F4</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_bottom_bar">#FFFFFF</color>
+    <color name="text_title">#1A1A1A</color>
+    <color name="text_primary">#222222</color>
+    <color name="text_secondary">#8A8A8A</color>
+    <color name="text_hint">#AAAAAA</color>
+    <color name="divider">#ECECEC</color>
+    <color name="hot_red">#F85959</color>
+    <color name="star_gold">#FFB300</color>
+    <color name="stock_up">#E53935</color>
+    <color name="stock_down">#1B9E5A</color>
+    <color name="chip_bg">#F1F1F1</color>
+    <color name="white">#FFFFFF</color>
+</resources>
