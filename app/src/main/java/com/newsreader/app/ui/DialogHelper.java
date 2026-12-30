@@ -49,8 +49,17 @@ public final class DialogHelper {
     }
 
     /** 不显示此类新闻：展示算法提取的 2~4 个关键词，勾选后按关键词屏蔽（标题/摘要/标签命中即隐藏）。 */
-    public static void showKeywordHideDialog(Context ctx, final List<String> keywords, final KeywordsCallback cb) {
-        if (keywords == null || keywords.isEmpty()) {
+    public static void showKeywordHideDialog(Context ctx, final List<String> rawKeywords, final KeywordsCallback cb) {
+        final List<String> keywords = new ArrayList<>();
+        if (rawKeywords != null) {
+            for (String k : rawKeywords) {
+                String s = com.newsreader.app.recommend.KeywordExtractor.sanitizeKeyword(k);
+                if (s.length() >= 2 && !keywords.contains(s)) {
+                    keywords.add(s);
+                }
+            }
+        }
+        if (keywords.isEmpty()) {
             Toast.makeText(ctx, "未能提取到可屏蔽的关键词", Toast.LENGTH_SHORT).show();
             return;
         }
