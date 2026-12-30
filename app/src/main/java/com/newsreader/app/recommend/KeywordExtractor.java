@@ -170,13 +170,37 @@ public final class KeywordExtractor {
         }
         if (out.size() < 2 && !g.isEmpty()) {
             for (String tag : g.split("[,，、\\s]+")) {
-                String k = tag.trim();
+                String k = sanitizeKeyword(tag);
                 if (k.length() >= 2 && !out.contains(k) && out.size() < 2) {
                     out.add(k);
                 }
             }
         }
         return out;
+    }
+
+    /**
+     * 关键词仅允许汉字、数字（阿拉伯数字与罗马数字 Ⅰ-Ⅻ / ⅰ-ⅻ）和字母，
+     * 其余标点、符号、空白一律去除。
+     */
+    public static String sanitizeKeyword(String w) {
+        if (w == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(w.length());
+        for (int i = 0; i < w.length(); i++) {
+            char ch = w.charAt(i);
+            boolean keep = (ch >= '\u4e00' && ch <= '\u9fa5')
+                    || (ch >= 'A' && ch <= 'Z')
+                    || (ch >= 'a' && ch <= 'z')
+                    || (ch >= '0' && ch <= '9')
+                    || (ch >= '\u2160' && ch <= '\u216B')
+                    || (ch >= '\u2170' && ch <= '\u217B');
+            if (keep) {
+                sb.append(ch);
+            }
+        }
+        return sb.toString();
     }
 
     private static boolean validPhrase(String w) {
@@ -192,9 +216,13 @@ public final class KeywordExtractor {
     }
 
     private static void add(Map<String, Double> scores, String key, double value) {
-        Double old = scores.get(key);
+        String k = sanitizeKeyword(key);
+        if (k.length() < 2) {
+            return;
+        }
+        Double old = scores.get(k);
         if (old == null || value > old) {
-            scores.put(key, value);
+            scores.put(k, value);
         }
     }
 

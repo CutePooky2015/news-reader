@@ -41,8 +41,9 @@ public class SinaAutoSource extends BaseSource {
                     continue;
                 }
                 String title = a.text().trim();
-                if (title.length() < 8) {
-                    title = a.attr("title").trim();
+                String titleAttr = a.attr("title").trim();
+                if (titleAttr.length() > title.length()) {
+                    title = titleAttr;
                 }
                 if (title.length() < 8) {
                     continue;

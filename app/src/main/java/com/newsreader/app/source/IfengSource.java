@@ -64,8 +64,9 @@ public class IfengSource extends BaseSource {
                     String full = href.startsWith("//") ? "https:" + href : href;
                     full = full.replaceAll("[?#].*$", "");
                     String title = a.text().trim();
-                    if (title.length() < 8) {
-                        title = a.attr("title").trim();
+                    String titleAttr = a.attr("title").trim();
+                    if (titleAttr.length() > title.length()) {
+                        title = titleAttr;
                     }
                     if (title.length() < 8 || map.containsKey(full)) {
                         continue;

@@ -46,9 +46,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:ellipsize="end"
                     android:lineSpacingExtra="3dp"
-                    android:maxLines="2"
                     android:textColor="@color/text_title"
                     android:textSize="17sp" />
             </LinearLayout>

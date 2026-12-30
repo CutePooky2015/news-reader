@@ -1,5 +1,6 @@
 package com.newsreader.app.recommend;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -7,6 +8,26 @@ import org.junit.Test;
 import java.util.List;
 
 public class KeywordExtractorTest {
+
+    @Test
+    public void sanitizeKeepsOnlyHanDigitsLettersAndRomanNumerals() {
+        assertEquals("C罗3Ⅰ", KeywordExtractor.sanitizeKeyword(" C罗-3 Ⅰ！"));
+        assertEquals("第Ⅱ季", KeywordExtractor.sanitizeKeyword("“第Ⅱ季”"));
+        assertEquals("AC米兰", KeywordExtractor.sanitizeKeyword("AC米兰（）"));
+        assertEquals("", KeywordExtractor.sanitizeKeyword("《》—— ."));
+    }
+
+    @Test
+    public void extractedKeywordsContainNoSymbolsOrSpaces() {
+        String title = "《流浪地球3》票房破50亿：导演郭帆谈“数字生命”与AI，第Ⅱ季启动";
+        String content = "电影《流浪地球3》票房突破50亿，导演郭帆表示数字生命与AI是核心主题，第Ⅱ季已启动。";
+        List<String> kws = KeywordExtractor.extract(title, content, "电影,票房,AI");
+        assertTrue(kws.size() >= 2 && kws.size() <= 4);
+        for (String kw : kws) {
+            assertTrue("关键词含非法字符：" + kw,
+                    kw.matches("^[\\u4e00-\\u9fa5A-Za-z0-9\\u2160-\\u216B\\u2170-\\u217B]+$"));
+        }
+    }
 
     @Test
     public void extractsStarAndEventFromSportsNews() {

@@ -75,8 +75,9 @@ public class SinaSource extends BaseSource {
                     continue;
                 }
                 String title = a.text().replaceAll("\\s+", " ").trim();
-                if (title.length() < 8) {
-                    title = a.attr("title").replaceAll("\\s+", " ").trim();
+                String titleAttr = a.attr("title").replaceAll("\\s+", " ").trim();
+                if (titleAttr.length() > title.length()) {
+                    title = titleAttr;
                 }
                 if (title.length() < 8) {
                     continue;

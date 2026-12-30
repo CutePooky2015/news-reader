@@ -48,6 +48,8 @@ public final class ArticleExtractor {
                 r = parseCctv(html);
             } else if (lower.contains("zaobao.com")) {
                 r = parseZaobao(html);
+            } else if (lower.contains("autohome.com.cn")) {
+                r = parseAutohome(html);
             }
         } catch (Exception ignored) {
             r = null;
@@ -198,6 +200,58 @@ public final class ArticleExtractor {
         r.author = meta(doc, "author");
         r.tags = meta(doc, "keywords").replace(' ', ',');
         r.contentHtml = ArticleCleaner.clean(body);
+        return r;
+    }
+
+    // ---------------- 汽车之家 ----------------
+    private static Result parseAutohome(String html) throws Exception {
+        int scriptStart = html.indexOf("<script id=\"__NEXT_DATA__\"");
+        if (scriptStart < 0) {
+            scriptStart = html.indexOf("__NEXT_DATA__");
+        }
+        if (scriptStart < 0) {
+            throw new IOException("no next_data");
+        }
+        int gt = html.indexOf('>', scriptStart);
+        int scriptEnd = gt < 0 ? -1 : html.indexOf("</script>", gt + 1);
+        if (gt < 0 || scriptEnd < 0) {
+            throw new IOException("bad next_data");
+        }
+        String json = html.substring(gt + 1, scriptEnd).trim();
+        JSONObject root = new JSONObject(json);
+        JSONObject props = root.optJSONObject("props");
+        JSONObject pageProps = props == null ? null : props.optJSONObject("pageProps");
+        JSONObject ac = pageProps == null ? null : pageProps.optJSONObject("articleContent");
+        if (ac == null && pageProps != null) {
+            JSONObject info = pageProps.optJSONObject("articleInfoInfo");
+            if (info != null) {
+                ac = info.optJSONObject("content");
+            }
+        }
+        if (ac == null) {
+            throw new IOException("no articleContent");
+        }
+        Result r = new Result();
+        r.title = ac.optString("title");
+        r.author = ac.optString("authorName");
+        r.source = "汽车之家";
+        r.publishTime = DateUtil.parse(ac.optString("publishDate"));
+        r.tags = ac.optString("contentKeywords");
+        String content = ac.optString("content");
+        if (content == null || content.trim().isEmpty()) {
+            throw new IOException("autohome empty content");
+        }
+        // 先去掉 class/id/style 等属性（避免因类名命中清洗噪声词而误删段落）
+        Document doc = Jsoup.parseBodyFragment(content);
+        for (Element el : doc.body().getAllElements()) {
+            el.removeAttr("class");
+            el.removeAttr("id");
+            el.removeAttr("style");
+        }
+        r.contentHtml = ArticleCleaner.clean(doc.body());
+        if (r.contentHtml.trim().isEmpty()) {
+            throw new IOException("autohome cleaned empty");
+        }
         return r;
     }
 

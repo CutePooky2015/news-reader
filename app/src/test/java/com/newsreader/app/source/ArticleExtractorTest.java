@@ -84,4 +84,24 @@ public class ArticleExtractorTest {
         assertTrue(r.contentHtml.contains("地方新闻第三段正文内容"));
         assertFalse(r.contentHtml.contains("版权声明"));
     }
+
+    @Test
+    public void parsesAutohomeNextDataArticle() throws Exception {
+        String json = "{\"props\":{\"pageProps\":{\"articleContent\":{"
+                + "\"title\":\"汽车测试标题\",\"authorName\":\"之家原创车闻\","
+                + "\"publishDate\":\"2026-07-23 06:00:00\",\"contentKeywords\":\"新车,销量\","
+                + "\"content\":\"<p class=\\\"editor-paragraph\\\" style=\\\"text-indent:2em\\\"><span>汽车正文第一段内容。</span></p>"
+                + "<p class=\\\"editor-paragraph\\\"><span>汽车正文第二段内容。</span></p>\"}}}}";
+        String html = "<html><head><title>【图】汽车测试标题_汽车之家</title></head><body>"
+                + "<script id=\"__NEXT_DATA__\" type=\"application/json\">" + json + "</script>"
+                + "<div id=\"app\"></div></body></html>";
+        ArticleExtractor.Result r = ArticleExtractor.extractFromHtml(
+                "https://www.autohome.com.cn/news/202607/1315940.html", html);
+        assertEquals("汽车测试标题", r.title);
+        assertEquals("汽车之家", r.source);
+        assertEquals("之家原创车闻", r.author);
+        assertTrue(r.contentHtml.contains("汽车正文第一段内容"));
+        assertTrue(r.contentHtml.contains("汽车正文第二段内容"));
+        assertTrue(r.publishTime > 0);
+    }
 }
